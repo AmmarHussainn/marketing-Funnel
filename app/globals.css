@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  ::selection {
+    background-color: #e8a33d;
+    color: #12172b;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-fraunces);
+    letter-spacing: -0.01em;
+  }
+
+  :focus-visible {
+    outline: 2px solid #e8a33d;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}
+
+.readout-tick {
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(18, 23, 43, 0.14) 0,
+    rgba(18, 23, 43, 0.14) 1px,
+    transparent 1px,
+    transparent 8px
+  );
+}
