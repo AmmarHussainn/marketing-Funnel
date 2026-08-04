@@ -10,8 +10,8 @@ import { ResultPayload } from "./scoring";
 // part of the app only calls getAssessment()/saveAssessment(), so the swap
 // is isolated to this one file.
 
-const DATA_DIR = path.join(process.cwd(), "data", "assessments");
-
+// const DATA_DIR = path.join(process.cwd(), "data", "assessments"); 
+const DATA_DIR = "/tmp/data/assessments";
 async function ensureDir() {
   await fs.mkdir(DATA_DIR, { recursive: true });
 }
