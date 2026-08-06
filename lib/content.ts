@@ -1,4 +1,5 @@
 import { CategoryKey } from "./questions";
+import { RatingKey } from "./scoring";
 
 export type OutcomeType = CategoryKey | "balanced_foundation" | "high_performing";
 
@@ -121,45 +122,35 @@ export const OUTCOME_CONTENT: Record<OutcomeType, OutcomeContent> = {
 };
 
 // One-sentence interpretation copy per category, selected by rating band.
-export const CATEGORY_INTERPRETATION: Record<CategoryKey, Record<string, string>> = {
+export const CATEGORY_INTERPRETATION: Record<CategoryKey, Record<RatingKey, string>> = {
   marketing_visibility: {
-    elite: "Your firm has a mature, data-driven marketing engine.",
     high_performing: "Marketing is strong and well positioned to scale.",
     growth_ready: "You have a solid marketing foundation with clear upside.",
-    developing: "Marketing visibility is emerging but needs greater consistency.",
     needs_attention: "Marketing gaps may be creating meaningful lead leakage.",
-    high_opportunity: "Foundational marketing visibility work is needed.",
+    high_priority_lead: "Foundational marketing visibility work is needed.",
   },
   response_accessibility: {
-    elite: "Your firm responds to prospects with elite speed and consistency.",
     high_performing: "Response times are strong across most channels.",
     growth_ready: "Response process is solid with room to tighten further.",
-    developing: "Response consistency is emerging but still uneven.",
     needs_attention: "Slow or inconsistent response may be costing signed cases.",
-    high_opportunity: "Response and accessibility need foundational attention.",
+    high_priority_lead: "Response and accessibility need foundational attention.",
   },
   intake_consistency: {
-    elite: "Intake is mature, standardized, and consistently coached.",
     high_performing: "Intake is strong and well documented.",
     growth_ready: "Intake has a solid foundation with room to standardize further.",
-    developing: "Intake consistency is emerging but still varies by staff.",
     needs_attention: "Intake variability may be creating process risk.",
-    high_opportunity: "Foundational intake standardization is needed.",
+    high_priority_lead: "Foundational intake standardization is needed.",
   },
   follow_up_process: {
-    elite: "Follow-up is automated, persistent, and highly effective.",
     high_performing: "Follow-up process is strong with good automation.",
     growth_ready: "Follow-up has a solid foundation with clear upside.",
-    developing: "Follow-up is emerging but still inconsistent.",
     needs_attention: "Follow-up gaps may be letting qualified prospects go cold.",
-    high_opportunity: "Foundational follow-up process work is needed.",
+    high_priority_lead: "Foundational follow-up process work is needed.",
   },
   operational_readiness: {
-    elite: "Operations are mature, scalable, and fully instrumented.",
     high_performing: "Operational systems are strong and well connected.",
     growth_ready: "Operations have a solid foundation with room to connect systems further.",
-    developing: "Operational visibility is emerging but still limited.",
     needs_attention: "Disconnected systems may be limiting leadership visibility.",
-    high_opportunity: "Foundational operational systems work is needed.",
+    high_priority_lead: "Foundational operational systems work is needed.",
   },
 };

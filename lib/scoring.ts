@@ -16,30 +16,24 @@ export interface SelectedAnswer {
 }
 
 export type RatingKey =
-  | "elite"
   | "high_performing"
   | "growth_ready"
-  | "developing"
   | "needs_attention"
-  | "high_opportunity";
+  | "high_priority_lead";
 
 export const RATING_LABELS: Record<RatingKey, string> = {
-  elite: "Elite",
   high_performing: "High Performing",
   growth_ready: "Growth Ready",
-  developing: "Developing",
   needs_attention: "Needs Attention",
-  high_opportunity: "High Opportunity",
+  high_priority_lead: "High Priority Lead",
 };
 
-/** Rating band lookup, per section 4 of the Technical Requirements doc. */
+/** Rating band lookup */
 export function getRating(score: number): RatingKey {
-  if (score >= 90) return "elite";
-  if (score >= 80) return "high_performing";
-  if (score >= 70) return "growth_ready";
-  if (score >= 60) return "developing";
+  if (score >= 85) return "high_performing";
+  if (score >= 60) return "growth_ready";
   if (score >= 40) return "needs_attention";
-  return "high_opportunity";
+  return "high_priority_lead";
 }
 
 export interface ScoredCategory {
