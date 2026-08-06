@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CATEGORY_LABELS, CATEGORY_ORDER, QUESTIONS } from "@/lib/questions";
-import {  isValidUSPhone } from "@/lib/phone";
 
 interface IntakeForm {
   firmName: string;
@@ -50,11 +49,9 @@ export default function AssessmentPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [step]);
 
-  function canAdvanceFromIntake() {
-    const hasRequired = intake.firmName && intake.contactName && intake.email;
-    const phoneOk = intake.phone === "" || isValidUSPhone(intake.phone);
-    return !!hasRequired && phoneOk;
-  }
+function canAdvanceFromIntake() {
+  return !!(intake.firmName && intake.contactName && intake.email);
+}
 
   function canAdvanceFromCategory() {
     return questionsForStep.every((q) => answers[q.id] !== undefined);
@@ -171,9 +168,7 @@ function IntakeStep({
     </label>
   );
 
-  const phoneTouched = intake.phone.length > 0;
-  const phoneValid = !phoneTouched || isValidUSPhone(intake.phone);
-
+  
   return (
     <div>
       <h1 className="font-display text-3xl">Start your assessment</h1>
@@ -195,15 +190,9 @@ function IntakeStep({
             onChange={(e) =>
                     onChange({ ...intake, phone: e.target.value.replace(/[^\d+()\-.\s]/g, "") })
             }
-            className={`w-full rounded-md border bg-ink-light px-4 py-2.5 text-paper outline-none focus:border-signal ${
-              phoneValid ? "border-ink-soft" : "border-vital-risk"
-            }`}
+            className="w-full rounded-md border border-ink-soft bg-ink-light px-4 py-2.5 text-paper outline-none focus:border-signal"
           />
-          {!phoneValid && (
-            <span className="mt-1 block text-xs text-vital-risk">
-              Enter a valid 10-digit US phone number.
-            </span>
-          )}
+         
         </label>
 
         {field("practiceArea", "Primary Practice Area", "text", false)}
