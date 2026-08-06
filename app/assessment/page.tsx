@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CATEGORY_LABELS, CATEGORY_ORDER, QUESTIONS } from "@/lib/questions";
+import { scoreAssessment } from "@/lib/scoring";
 
 interface IntakeForm {
   firmName: string;
@@ -61,26 +62,39 @@ function canAdvanceFromIntake() {
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch("/api/assessments", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const assessmentId = `ca_${Math.random().toString(36).substring(2, 12)}${Math.random().toString(36).substring(2, 12)}`;
+
+      const payload = scoreAssessment(
+        {
           ...intake,
           answers: Object.entries(answers).map(([questionId, optionIndex]) => ({
             questionId,
             optionIndex,
           })),
-        }),
+        },
+        assessmentId
+      );
+
+      const webhookUrl =
+        process.env.NEXT_PUBLIC_AUTOMATION_WEBHOOK_URL ||
+        "https://services.leadconnectorhq.com/hooks/IDnbJS9pGE2ph7cDFa8F/webhook-trigger/198233d0-8611-449c-a08f-59f1692109f7";
+
+      await fetch(webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }).catch((err) => {
+        console.warn("[webhook] GHL Webhook post warning:", err);
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Something went wrong. Please try again.");
-        setSubmitting(false);
-        return;
+
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem(`assessment_${assessmentId}`, JSON.stringify(payload));
+        sessionStorage.setItem("latest_assessment", JSON.stringify(payload));
       }
-      router.push(`/results/${data.assessment_id}`);
-    } catch {
-      setError("We couldn't reach the server. Please check your connection and try again.");
+
+      router.push(`/results/${assessmentId}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
       setSubmitting(false);
     }
   }
@@ -183,16 +197,12 @@ function IntakeStep({
         <label className="block">
           <span className="mb-1.5 block text-sm text-slate-light">Phone Number</span>
           <input
-            type="tel"
-            inputMode="numeric"
+            type="text"
             placeholder="+1 (555) 123-4567"
             value={intake.phone}
-            onChange={(e) =>
-                    onChange({ ...intake, phone: e.target.value.replace(/[^\d+()\-.\s]/g, "") })
-            }
+            onChange={(e) => onChange({ ...intake, phone: e.target.value })}
             className="w-full rounded-md border border-ink-soft bg-ink-light px-4 py-2.5 text-paper outline-none focus:border-signal"
           />
-         
         </label>
 
         {field("practiceArea", "Primary Practice Area", "text", false)}

@@ -1,27 +1,63 @@
-import { getAssessment } from "@/lib/store";
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { CATEGORY_LABELS, CATEGORY_ORDER } from "@/lib/questions";
 import { CATEGORY_INTERPRETATION } from "@/lib/content";
-import { RATING_LABELS } from "@/lib/scoring";
+import { RATING_LABELS, ResultPayload } from "@/lib/scoring";
 import { ScoreGauge } from "@/components/ScoreGauge";
 import { CategoryReadout } from "@/components/CategoryReadout";
 import { ResultsAnalytics } from "@/components/ResultsAnalytics";
 import { CalendlyCTA } from "@/components/CalendlyCTA";
 
-export const dynamic = "force-dynamic";
+export default function ResultsPage({ params }: { params: { id: string } }) {
+  const [payload, setPayload] = useState<ResultPayload | null>(null);
+  const [loading, setLoading] = useState(true);
 
-export default async function ResultsPage({ params }: { params: { id: string } }) {
-  const payload = await getAssessment(params.id);
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const stored =
+        sessionStorage.getItem(`assessment_${params.id}`) ||
+        sessionStorage.getItem("latest_assessment");
+
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored) as ResultPayload;
+          setPayload(parsed);
+        } catch (e) {
+          console.error("Failed to parse stored assessment payload", e);
+        }
+      }
+    }
+    setLoading(false);
+  }, [params.id]);
+
+  if (loading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-ink px-6 text-center text-paper">
+        <p className="font-mono text-sm uppercase tracking-widest text-slate-light">
+          Loading assessment results…
+        </p>
+      </main>
+    );
+  }
 
   if (!payload) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-ink px-6 text-center text-paper">
-        <div>
+        <div className="max-w-md">
           <h1 className="font-display text-3xl">We couldn&rsquo;t find that assessment</h1>
           <p className="mt-3 text-slate-light">
-            This link may be incorrect or the assessment may no longer be
-            available. If you believe this is a mistake, contact our team and
-            we&rsquo;ll help you locate your results.
+            This assessment session is no longer active in your browser. Please take the assessment to generate your personalized results.
           </p>
+          <div className="mt-6">
+            <Link
+              href="/assessment"
+              className="inline-block rounded-md bg-signal px-6 py-3 font-medium text-ink transition hover:bg-signal-dark"
+            >
+              Take Assessment
+            </Link>
+          </div>
         </div>
       </main>
     );

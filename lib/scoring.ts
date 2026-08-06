@@ -64,7 +64,15 @@ export interface ResultPayload {
   assessment_id: string;
   scoring_model_version: string;
   completed_at: string;
-  firm: { name: string; contact_name: string };
+  firm: {
+    name: string;
+    contact_name: string;
+    email?: string;
+    phone?: string;
+    practice_area?: string;
+    attorney_count?: string;
+    monthly_lead_volume?: string;
+  };
   scores: Record<CategoryKey, number> & { overall: number };
   raw_scores: Record<CategoryKey, number> & { overall: number };
   ratings: Record<CategoryKey, RatingKey> & { overall: RatingKey };
@@ -208,7 +216,15 @@ export function scoreAssessment(
     assessment_id: assessmentId,
     scoring_model_version: SCORING_MODEL_VERSION,
     completed_at: new Date().toISOString(),
-    firm: { name: input.firmName, contact_name: input.contactName },
+    firm: {
+      name: input.firmName,
+      contact_name: input.contactName,
+      email: input.email,
+      phone: input.phone || "",
+      practice_area: input.practiceArea || "",
+      attorney_count: input.attorneyCount || "",
+      monthly_lead_volume: input.monthlyLeadVolume || "",
+    },
     scores: { ...scores, overall },
     raw_scores: { ...rawScores, overall: overallRaw },
     ratings: { ...ratings, overall: overallRating },
