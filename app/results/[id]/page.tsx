@@ -165,12 +165,20 @@ export default function ResultsPage({ params }: { params: { id: string } }) {
         <div className="mx-auto max-w-3xl px-6">
           <h2 className="font-display text-2xl">Your top three recommendations</h2>
           <div className="mt-6 space-y-4">
-            {payload.recommendations.map((rec, i) => (
-              <div key={i} className="rounded-lg border border-ink-soft bg-ink p-5">
-                <span className="font-mono text-xs text-signal">0{i + 1}</span>
-                <p className="mt-2 text-paper">{rec}</p>
-              </div>
-            ))}
+            {(
+              payload.recommendations || [
+                payload.recommendation_1,
+                payload.recommendation_2,
+                payload.recommendation_3,
+              ]
+            )
+              .filter(Boolean)
+              .map((rec, i) => (
+                <div key={i} className="rounded-lg border border-ink-soft bg-ink p-5">
+                  <span className="font-mono text-xs text-signal">0{i + 1}</span>
+                  <p className="mt-2 text-paper">{rec}</p>
+                </div>
+              ))}
           </div>
         </div>
       </section>

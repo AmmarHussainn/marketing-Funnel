@@ -75,7 +75,10 @@ export interface ResultPayload {
   strengths: { category: CategoryKey; label: string; score: number }[];
   fallback_strength_used: boolean;
   executive_summary: { headline: string; body: string };
-  recommendations: string[];
+  recommendation_1: string;
+  recommendation_2: string;
+  recommendation_3: string;
+  recommendations?: string[];
   cta: { headline: string; body: string; button: string };
   question_scores: Record<string, number>;
   question_contributions: Record<string, number>;
@@ -227,7 +230,9 @@ export function scoreAssessment(
     strengths,
     fallback_strength_used: fallbackStrengthUsed,
     executive_summary: { headline: content.executiveHeadline, body: content.executiveBody },
-    recommendations: content.recommendations,
+    recommendation_1: content.recommendations[0] || "",
+    recommendation_2: content.recommendations[1] || "",
+    recommendation_3: content.recommendations[2] || "",
     cta: { headline: content.ctaHeadline, body: content.ctaBody, button: content.ctaButton },
     question_scores: questionScores,
     question_contributions: questionContributions,
