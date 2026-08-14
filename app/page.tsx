@@ -61,7 +61,7 @@ export default function LandingPage() {
             Client Acquisition Health Score™ · ARO Effect Marketing
           </p>
           <h1 className="max-w-3xl font-display text-4xl leading-[1.1] sm:text-6xl">
-            How healthy is your law firm&rsquo;s client acquisition system?
+            How healthy is your law Firms client acquisition system?
           </h1>
           <p className="mt-6 max-w-xl text-lg text-slate-light">
             Discover where qualified prospects may be lost between marketing,
