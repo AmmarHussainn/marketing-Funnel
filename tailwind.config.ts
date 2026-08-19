@@ -6,23 +6,23 @@ const config: Config = {
     extend: {
       colors: {
         ink: {
-          DEFAULT: "#12172B",
-          light: "#1C2340",
-          soft: "#2A3355",
+          DEFAULT: "#120B10",
+          light: "#13121A",
+          soft: "#A45A7C",
         },
-        paper: "#FAF6EF",
+        paper: "#EDEDED",
         slate: {
-          DEFAULT: "#5B6478",
-          light: "#8B93A6",
+          DEFAULT: "#B2B3BD",
+          light: "#B2B3BD",
         },
         signal: {
-          DEFAULT: "#E8A33D",
-          dark: "#C7822A",
+          DEFAULT: "#E2438F",
+          dark: "#6F3E74",
         },
         vital: {
-          good: "#3F7D6E",
-          ok: "#C7822A",
-          risk: "#B54834",
+          good: "#E2438F",
+          ok: "#A45A7C",
+          risk: "#6F3E74",
         },
       },
       fontFamily: {

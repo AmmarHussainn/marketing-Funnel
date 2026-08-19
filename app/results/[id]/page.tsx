@@ -78,12 +78,12 @@ export default function ResultsPage({ params }: { params: { id: string } }) {
       />
 
       {/* Header */}
-      <section className="border-b border-ink-soft">
+      <section className="border-b border-ink-soft/40 bg-ink">
         <div className="mx-auto max-w-4xl px-6 py-10 text-center">
           <p className="font-mono text-xs uppercase tracking-widest text-slate-light">
             {payload.firm.name} · Completed {completedDate}
           </p>
-          <h1 className="mt-3 font-display text-3xl sm:text-4xl">
+          <h1 className="mt-3 font-display text-3xl sm:text-4xl text-paper">
             Your Client Acquisition Health Score™
           </h1>
           <div className="mt-8 flex justify-center">
@@ -93,47 +93,51 @@ export default function ResultsPage({ params }: { params: { id: string } }) {
       </section>
 
       {/* Executive summary */}
-      <section className="mx-auto max-w-3xl px-6 py-16 text-center">
-        <h2 className="font-display text-2xl sm:text-3xl">
-          {payload.executive_summary.headline}
-        </h2>
-        <p className="mt-4 text-slate-light">{payload.executive_summary.body}</p>
+      <section className="bg-ink-light border-b border-ink-soft/40 py-16 text-center text-paper">
+        <div className="mx-auto max-w-3xl px-6">
+          <h2 className="font-display text-2xl sm:text-3xl text-paper">
+            {payload.executive_summary.headline}
+          </h2>
+          <p className="mt-4 text-slate-light">{payload.executive_summary.body}</p>
+        </div>
       </section>
 
       {/* Five-pillar scorecard */}
-      <section className="mx-auto max-w-3xl px-6 pb-16">
-        <h2 className="mb-6 font-display text-2xl">Your five-pillar scorecard</h2>
-        <div className="space-y-4">
-          {CATEGORY_ORDER.map((cat) => {
-            const badge =
-              cat === payload.priority.primary_category
-                ? "Primary Opportunity"
-                : cat === payload.priority.secondary_category
-                ? "Secondary Opportunity"
-                : undefined;
-            return (
-              <CategoryReadout
-                key={cat}
-                label={CATEGORY_LABELS[cat]}
-                score={payload.scores[cat]}
-                rating={payload.ratings[cat]}
-                interpretation={CATEGORY_INTERPRETATION[cat][payload.ratings[cat]]}
-                badge={badge as any}
-              />
-            );
-          })}
+      <section className="bg-ink border-b border-ink-soft/40 py-16 text-paper">
+        <div className="mx-auto max-w-3xl px-6">
+          <h2 className="mb-6 font-display text-2xl text-paper">Your five-pillar scorecard</h2>
+          <div className="space-y-4">
+            {CATEGORY_ORDER.map((cat) => {
+              const badge =
+                cat === payload.priority.primary_category
+                  ? "Primary Opportunity"
+                  : cat === payload.priority.secondary_category
+                  ? "Secondary Opportunity"
+                  : undefined;
+              return (
+                <CategoryReadout
+                  key={cat}
+                  label={CATEGORY_LABELS[cat]}
+                  score={payload.scores[cat]}
+                  rating={payload.ratings[cat]}
+                  interpretation={CATEGORY_INTERPRETATION[cat][payload.ratings[cat]]}
+                  badge={badge as any}
+                />
+              );
+            })}
+          </div>
         </div>
       </section>
 
       {/* Strengths */}
-      <section className="bg-ink-light py-16">
+      <section className="bg-ink-light border-b border-ink-soft/40 py-16 text-paper">
         <div className="mx-auto max-w-3xl px-6">
-          <h2 className="font-display text-2xl">
+          <h2 className="font-display text-2xl text-paper">
             {payload.fallback_strength_used ? "Foundation to build upon" : "What&rsquo;s working well"}
           </h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             {payload.strengths.map((s) => (
-              <div key={s.category} className="rounded-lg border border-ink-soft bg-ink p-5">
+              <div key={s.category} className="rounded-lg border border-ink-soft/60 bg-ink p-5">
                 <p className="font-mono text-2xl text-signal">{s.score}</p>
                 <p className="mt-1 text-sm text-slate-light">{s.label}</p>
               </div>
@@ -143,27 +147,29 @@ export default function ResultsPage({ params }: { params: { id: string } }) {
       </section>
 
       {/* Primary opportunity */}
-      <section className="mx-auto max-w-3xl px-6 py-16">
-        <p className="font-mono text-xs uppercase tracking-widest text-vital-risk">
-          Primary Opportunity
-        </p>
-        <h2 className="mt-2 font-display text-2xl">
-          {CATEGORY_LABELS[payload.priority.primary_category]} —{" "}
-          {payload.scores[payload.priority.primary_category]}/100
-        </h2>
-        <p className="mt-3 text-slate-light">
-          {CATEGORY_INTERPRETATION[payload.priority.primary_category][
-            payload.ratings[payload.priority.primary_category]
-          ]}{" "}
-          This is the area most likely to be limiting signed cases today, and
-          the fastest place to create measurable improvement.
-        </p>
+      <section className="bg-ink border-b border-ink-soft/40 py-16 text-paper">
+        <div className="mx-auto max-w-3xl px-6">
+          <p className="font-mono text-xs uppercase tracking-widest text-signal">
+            Primary Opportunity
+          </p>
+          <h2 className="mt-2 font-display text-2xl text-paper">
+            {CATEGORY_LABELS[payload.priority.primary_category]} —{" "}
+            {payload.scores[payload.priority.primary_category]}/100
+          </h2>
+          <p className="mt-3 text-slate-light">
+            {CATEGORY_INTERPRETATION[payload.priority.primary_category][
+              payload.ratings[payload.priority.primary_category]
+            ]}{" "}
+            This is the area most likely to be limiting signed cases today, and
+            the fastest place to create measurable improvement.
+          </p>
+        </div>
       </section>
 
       {/* Top 3 recommendations */}
-      <section className="bg-ink-light py-16">
+      <section className="bg-ink-light border-b border-ink-soft/40 py-16 text-paper">
         <div className="mx-auto max-w-3xl px-6">
-          <h2 className="font-display text-2xl">Your top three recommendations</h2>
+          <h2 className="font-display text-2xl text-paper">Your top three recommendations</h2>
           <div className="mt-6 space-y-4">
             {(
               payload.recommendations || [
@@ -174,7 +180,7 @@ export default function ResultsPage({ params }: { params: { id: string } }) {
             )
               .filter(Boolean)
               .map((rec, i) => (
-                <div key={i} className="rounded-lg border border-ink-soft bg-ink p-5">
+                <div key={i} className="rounded-lg border border-ink-soft/60 bg-ink p-5">
                   <span className="font-mono text-xs text-signal">0{i + 1}</span>
                   <p className="mt-2 text-paper">{rec}</p>
                 </div>
@@ -184,15 +190,17 @@ export default function ResultsPage({ params }: { params: { id: string } }) {
       </section>
 
       {/* Business impact */}
-      <section className="mx-auto max-w-3xl px-6 py-16">
-        <h2 className="font-display text-2xl">What this could mean for your firm</h2>
-        <p className="mt-3 text-slate-light">
-          Firms that close gaps in{" "}
-          {CATEGORY_LABELS[payload.priority.primary_category].toLowerCase()} typically see
-          directional improvement in signed-case conversion — the exact
-          impact depends on your current lead volume and case value.{" "}
-          <span className="text-xs text-slate-light">(Estimate — not a guarantee.)</span>
-        </p>
+      <section className="bg-ink border-b border-ink-soft/40 py-16 text-paper">
+        <div className="mx-auto max-w-3xl px-6">
+          <h2 className="font-display text-2xl text-paper">What this could mean for your firm</h2>
+          <p className="mt-3 text-slate-light">
+            Firms that close gaps in{" "}
+            {CATEGORY_LABELS[payload.priority.primary_category].toLowerCase()} typically see
+            directional improvement in signed-case conversion — the exact
+            impact depends on your current lead volume and case value.{" "}
+            <span className="text-xs text-slate-light">(Estimate — not a guarantee.)</span>
+          </p>
+        </div>
       </section>
 
       {/* CTA */}

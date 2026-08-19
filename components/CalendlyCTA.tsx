@@ -47,9 +47,9 @@ export function CalendlyCTA({
   const directUrl = iframeSrc || CALENDLY_BASE_URL;
 
   return (
-    <section className="border-t border-ink-soft bg-ink py-20">
+    <section className="border-t border-ink-soft/40 bg-ink-light py-20">
       <div className="mx-auto max-w-2xl px-6 text-center">
-        <h2 className="font-display text-2xl sm:text-3xl">{headline}</h2>
+        <h2 className="font-display text-2xl sm:text-3xl text-paper">{headline}</h2>
         <p className="mt-4 text-slate-light">{body}</p>
         <p className="mt-2 font-mono text-xs uppercase tracking-widest text-signal">
           {buttonLabel}
@@ -57,7 +57,7 @@ export function CalendlyCTA({
 
         <div className="relative mt-8 min-h-[700px]">
           {status === "loading" && (
-            <div className="absolute inset-0 flex items-center justify-center rounded-lg border border-ink-soft bg-ink-light">
+            <div className="absolute inset-0 flex items-center justify-center rounded-lg border border-ink-soft/50 bg-ink">
               <p className="font-mono text-xs uppercase tracking-widest text-slate-light">
                 Loading scheduler…
               </p>
@@ -73,7 +73,7 @@ export function CalendlyCTA({
                 href={directUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-md bg-signal px-5 py-2.5 text-sm font-medium text-ink hover:bg-signal-dark"
+                className="rounded-md bg-signal px-5 py-2.5 text-sm font-medium text-ink hover:bg-signal-dark hover:text-paper"
               >
                 Open Scheduling Page
               </a>

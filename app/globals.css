@@ -4,8 +4,8 @@
 
 @layer base {
   ::selection {
-    background-color: #e8a33d;
-    color: #12172b;
+    background-color: #E2438F;
+    color: #120B10;
   }
 
   h1, h2, h3 {
@@ -14,7 +14,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #e8a33d;
+    outline: 2px solid #E2438F;
     outline-offset: 2px;
   }
 
@@ -30,8 +30,8 @@
 .readout-tick {
   background-image: repeating-linear-gradient(
     to right,
-    rgba(18, 23, 43, 0.14) 0,
-    rgba(18, 23, 43, 0.14) 1px,
+    rgba(164, 90, 124, 0.25) 0,
+    rgba(164, 90, 124, 0.25) 1px,
     transparent 1px,
     transparent 8px
   );

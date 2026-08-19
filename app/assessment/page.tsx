@@ -101,9 +101,9 @@ function canAdvanceFromIntake() {
 
   return (
     <main className="min-h-screen bg-ink text-paper">
-      <div className="border-b border-ink-soft">
+      <div className="border-b border-ink-soft/40 bg-ink-light">
         <div className="mx-auto max-w-2xl px-6 py-5">
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-ink-soft">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-ink">
             <div
               className="h-full rounded-full bg-signal transition-all duration-500"
               style={{ width: `${progressPct}%` }}
@@ -177,7 +177,7 @@ function IntakeStep({
         type={type}
         value={intake[key]}
         onChange={(e) => onChange({ ...intake, [key]: e.target.value })}
-        className="w-full rounded-md border border-ink-soft bg-ink-light px-4 py-2.5 text-paper outline-none focus:border-signal"
+        className="w-full rounded-md border border-ink-soft/60 bg-ink-light px-4 py-2.5 text-paper outline-none focus:border-signal"
       />
     </label>
   );
@@ -185,7 +185,7 @@ function IntakeStep({
   
   return (
     <div>
-      <h1 className="font-display text-3xl">Start your assessment</h1>
+      <h1 className="font-display text-3xl text-paper">Start your assessment</h1>
       <p className="mt-2 text-slate-light">
         Complete the information below to receive your personalized results.
       </p>
@@ -201,7 +201,7 @@ function IntakeStep({
             placeholder="+1 (555) 123-4567"
             value={intake.phone}
             onChange={(e) => onChange({ ...intake, phone: e.target.value })}
-            className="w-full rounded-md border border-ink-soft bg-ink-light px-4 py-2.5 text-paper outline-none focus:border-signal"
+            className="w-full rounded-md border border-ink-soft/60 bg-ink-light px-4 py-2.5 text-paper outline-none focus:border-signal"
           />
         </label>
 
@@ -217,7 +217,7 @@ function IntakeStep({
             onChange={(e) =>
               onChange({ ...intake, attorneyCount: e.target.value.replace(/\D/g, "") })
             }
-            className="w-full rounded-md border border-ink-soft bg-ink-light px-4 py-2.5 text-paper outline-none focus:border-signal"
+            className="w-full rounded-md border border-ink-soft/60 bg-ink-light px-4 py-2.5 text-paper outline-none focus:border-signal"
           />
         </label>
 
@@ -233,7 +233,7 @@ function IntakeStep({
             onChange={(e) =>
               onChange({ ...intake, monthlyLeadVolume: e.target.value.replace(/\D/g, "") })
             }
-            className="w-full rounded-md border border-ink-soft bg-ink-light px-4 py-2.5 text-paper outline-none focus:border-signal"
+            className="w-full rounded-md border border-ink-soft/60 bg-ink-light px-4 py-2.5 text-paper outline-none focus:border-signal"
           />
         </label>
       </div>
@@ -245,7 +245,7 @@ function IntakeStep({
       <button
         disabled={!canAdvance}
         onClick={onNext}
-        className="mt-8 w-full rounded-md bg-signal px-6 py-3 font-medium text-ink transition hover:bg-signal-dark disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+        className="mt-8 w-full rounded-md bg-signal px-6 py-3 font-medium text-ink transition hover:bg-signal-dark hover:text-paper disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
       >
         Begin My Assessment
       </button>
@@ -272,19 +272,19 @@ function CategoryStep({
 }) {
   return (
     <div>
-      <h1 className="font-display text-3xl">{categoryLabel}</h1>
+      <h1 className="font-display text-3xl text-paper">{categoryLabel}</h1>
       <div className="mt-8 space-y-8">
         {questions.map((q) => (
           <fieldset key={q.id}>
-            <legend className="mb-3 text-paper">{q.text}</legend>
+            <legend className="mb-3 text-paper font-medium">{q.text}</legend>
             <div className="space-y-2">
               {q.options.map((opt, idx) => (
                 <label
                   key={opt.label}
                   className={`flex cursor-pointer items-start gap-3 rounded-md border px-4 py-3 text-sm transition ${
                     answers[q.id] === idx
-                      ? "border-signal bg-signal/10"
-                      : "border-ink-soft bg-ink-light hover:border-slate-light"
+                      ? "border-signal bg-signal/15 text-paper"
+                      : "border-ink-soft/60 bg-ink-light hover:border-signal/50"
                   }`}
                 >
                   <input
@@ -308,7 +308,7 @@ function CategoryStep({
         <button
           disabled={!canAdvance}
           onClick={onNext}
-          className="rounded-md bg-signal px-6 py-3 font-medium text-ink transition hover:bg-signal-dark disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-md bg-signal px-6 py-3 font-medium text-ink transition hover:bg-signal-dark hover:text-paper disabled:cursor-not-allowed disabled:opacity-40"
         >
           Continue
         </button>
@@ -335,7 +335,7 @@ function ReviewStep({
   const complete = answeredCount === totalQuestions;
   return (
     <div>
-      <h1 className="font-display text-3xl">Ready to see your score?</h1>
+      <h1 className="font-display text-3xl text-paper">Ready to see your score?</h1>
       <p className="mt-3 text-slate-light">
         You&rsquo;ve answered {answeredCount} of {totalQuestions} questions.
         {complete
@@ -354,7 +354,7 @@ function ReviewStep({
         <button
           disabled={!complete || submitting}
           onClick={onSubmit}
-          className="rounded-md bg-signal px-7 py-3 font-medium text-ink transition hover:bg-signal-dark disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-md bg-signal px-7 py-3 font-medium text-ink transition hover:bg-signal-dark hover:text-paper disabled:cursor-not-allowed disabled:opacity-40"
         >
           {submitting ? "Calculating your score…" : "Get My Client Acquisition Health Score"}
         </button>

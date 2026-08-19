@@ -38,14 +38,14 @@ export function ScoreGauge({ score, rating }: { score: number; rating: string })
         <path
           d="M 22 110 A 88 88 0 0 1 198 110"
           fill="none"
-          stroke="#2A3355"
+          stroke="#A45A7C"
           strokeWidth="14"
           strokeLinecap="round"
         />
         <path
           d="M 22 110 A 88 88 0 0 1 198 110"
           fill="none"
-          stroke="#E8A33D"
+          stroke="#E2438F"
           strokeWidth="14"
           strokeLinecap="round"
           strokeDasharray={circumference}
@@ -65,7 +65,7 @@ export function ScoreGauge({ score, rating }: { score: number; rating: string })
               y1={y1}
               x2={x2}
               y2={y2}
-              stroke="#8B93A6"
+              stroke="#B2B3BD"
               strokeWidth="1.5"
             />
           );

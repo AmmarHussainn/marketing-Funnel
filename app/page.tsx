@@ -53,14 +53,14 @@ const faqs = [
 
 export default function LandingPage() {
   return (
-    <main>
+    <main className="bg-ink text-paper">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-ink text-paper">
+      <section className="relative overflow-hidden bg-ink text-paper border-b border-ink-soft/30">
         <div className="mx-auto max-w-5xl px-6 py-24 sm:py-32">
           <p className="mb-6 font-mono text-xs uppercase tracking-[0.2em] text-signal">
             Client Acquisition Health Score™ · ARO Effect Marketing
           </p>
-          <h1 className="max-w-3xl font-display text-4xl leading-[1.1] sm:text-6xl">
+          <h1 className="max-w-3xl font-display text-4xl leading-[1.1] sm:text-6xl text-paper">
             How healthy is your law Firm’s client acquisition system?
           </h1>
           <p className="mt-6 max-w-xl text-lg text-slate-light">
@@ -84,7 +84,7 @@ export default function LandingPage() {
           <div className="mt-10 flex flex-col items-start gap-3">
             <Link
               href="/assessment"
-              className="rounded-md bg-signal px-7 py-3.5 font-medium text-ink transition hover:bg-signal-dark"
+              className="rounded-md bg-signal px-7 py-3.5 font-medium text-ink transition hover:bg-signal-dark hover:text-paper"
             >
               Get My Client Acquisition Health Score
             </Link>
@@ -95,7 +95,7 @@ export default function LandingPage() {
         </div>
 
         {/* diagnostic readout strip — signature element */}
-        <div className="readout-tick border-t border-ink-soft bg-ink-light py-4">
+        <div className="readout-tick border-t border-ink-soft/40 bg-ink-light py-4">
           <div className="mx-auto flex max-w-5xl flex-wrap justify-between gap-y-2 px-6 font-mono text-[11px] uppercase tracking-widest text-slate-light">
             {["Marketing", "Response", "Intake", "Follow-Up", "Operations"].map((s) => (
               <span key={s}>{s}</span>
@@ -105,47 +105,49 @@ export default function LandingPage() {
       </section>
 
       {/* Problem */}
-      <section className="mx-auto max-w-4xl px-6 py-20">
-        <h2 className="font-display text-3xl sm:text-4xl">
-          More leads do not automatically mean more signed cases.
-        </h2>
-        <p className="mt-4 max-w-2xl text-slate">
-          Your firm may already be investing in marketing, generating
-          inquiries, and working hard to grow. But opportunities can still be
-          lost when:
-        </p>
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-          {[
-            "Calls go unanswered or responses are delayed",
-            "Intake varies depending on who answers",
-            "Prospects do not receive consistent follow-up",
-            "Marketing and intake systems are disconnected",
-            "Leadership lacks visibility into where leads are being lost",
-          ].map((item) => (
-            <li key={item} className="rounded-lg border border-ink/10 bg-ink/[0.03] p-4 text-sm text-ink/80">
-              {item}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-6 max-w-2xl text-slate">
-          The result is often higher acquisition costs, missed cases, and
-          continued pressure to spend more on marketing. The Client
-          Acquisition Health Score™ helps identify where the real gaps may
-          exist.
-        </p>
+      <section className="bg-ink-light border-b border-ink-soft/30 py-20 text-paper">
+        <div className="mx-auto max-w-4xl px-6">
+          <h2 className="font-display text-3xl sm:text-4xl text-paper">
+            More leads do not automatically mean more signed cases.
+          </h2>
+          <p className="mt-4 max-w-2xl text-slate-light">
+            Your firm may already be investing in marketing, generating
+            inquiries, and working hard to grow. But opportunities can still be
+            lost when:
+          </p>
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+            {[
+              "Calls go unanswered or responses are delayed",
+              "Intake varies depending on who answers",
+              "Prospects do not receive consistent follow-up",
+              "Marketing and intake systems are disconnected",
+              "Leadership lacks visibility into where leads are being lost",
+            ].map((item) => (
+              <li key={item} className="rounded-lg border border-ink-soft/50 bg-ink p-4 text-sm text-slate-light">
+                <span className="text-signal mr-2">•</span> {item}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 max-w-2xl text-slate-light">
+            The result is often higher acquisition costs, missed cases, and
+            continued pressure to spend more on marketing. The Client
+            Acquisition Health Score™ helps identify where the real gaps may
+            exist.
+          </p>
+        </div>
       </section>
 
       {/* Five pillars */}
-      <section className="bg-ink-light py-20 text-paper">
+      <section className="bg-ink border-b border-ink-soft/30 py-20 text-paper">
         <div className="mx-auto max-w-5xl px-6">
-          <h2 className="font-display text-3xl sm:text-4xl">
+          <h2 className="font-display text-3xl sm:text-4xl text-paper">
             Evaluate the five pillars of client acquisition
           </h2>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {pillars.map((p) => (
-              <div key={p.key} className="rounded-lg border border-ink-soft bg-ink p-6">
+              <div key={p.key} className="rounded-lg border border-ink-soft/60 bg-ink-light p-6">
                 <span className="font-mono text-xs text-signal">{p.key}</span>
-                <h3 className="mt-2 font-display text-xl">{p.title}</h3>
+                <h3 className="mt-2 font-display text-xl text-paper">{p.title}</h3>
                 <p className="mt-2 text-sm text-slate-light">{p.body}</p>
               </div>
             ))}
@@ -154,36 +156,38 @@ export default function LandingPage() {
       </section>
 
       {/* How it works */}
-      <section className="mx-auto max-w-5xl px-6 py-20">
-        <h2 className="font-display text-3xl sm:text-4xl">A simple three-step process</h2>
-        <div className="mt-10 grid gap-8 sm:grid-cols-3">
-          {[
-            {
-              title: "Complete the assessment",
-              body: "Answer a focused series of questions about your marketing, response process, intake, follow-up, and operations.",
-            },
-            {
-              title: "Receive your initial score",
-              body: "View your overall score, category results, and primary client acquisition opportunity.",
-            },
-            {
-              title: "Attend your Revenue Operations Review",
-              body: "Meet with us for a 45-minute discussion of your firm's current process, goals, and results — then receive your personalized 15-page executive report.",
-            },
-          ].map((step, i) => (
-            <div key={step.title}>
-              <span className="font-mono text-sm text-signal">0{i + 1}</span>
-              <h3 className="mt-2 font-display text-xl">{step.title}</h3>
-              <p className="mt-2 text-sm text-slate">{step.body}</p>
-            </div>
-          ))}
+      <section className="bg-ink-light border-b border-ink-soft/30 py-20 text-paper">
+        <div className="mx-auto max-w-5xl px-6">
+          <h2 className="font-display text-3xl sm:text-4xl text-paper">A simple three-step process</h2>
+          <div className="mt-10 grid gap-8 sm:grid-cols-3">
+            {[
+              {
+                title: "Complete the assessment",
+                body: "Answer a focused series of questions about your marketing, response process, intake, follow-up, and operations.",
+              },
+              {
+                title: "Receive your initial score",
+                body: "View your overall score, category results, and primary client acquisition opportunity.",
+              },
+              {
+                title: "Attend your Revenue Operations Review",
+                body: "Meet with us for a 45-minute discussion of your firm's current process, goals, and results — then receive your personalized 15-page executive report.",
+              },
+            ].map((step, i) => (
+              <div key={step.title} className="rounded-lg border border-ink-soft/50 bg-ink p-6">
+                <span className="font-mono text-sm text-signal">0{i + 1}</span>
+                <h3 className="mt-2 font-display text-xl text-paper">{step.title}</h3>
+                <p className="mt-2 text-sm text-slate-light">{step.body}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Consultation positioning */}
-      <section className="bg-ink py-20 text-paper">
+      <section className="bg-ink border-b border-ink-soft/30 py-20 text-paper">
         <div className="mx-auto max-w-4xl px-6">
-          <h2 className="font-display text-3xl sm:text-4xl">This is not a traditional sales call</h2>
+          <h2 className="font-display text-3xl sm:text-4xl text-paper">This is not a traditional sales call</h2>
           <p className="mt-4 max-w-2xl text-slate-light">
             Your Revenue Operations Review is designed to help you evaluate
             the full path from first inquiry to signed case. We&rsquo;ll discuss:
@@ -196,7 +200,7 @@ export default function LandingPage() {
               "Which improvements may have the greatest near-term impact",
               "Practical next steps your firm can take",
             ].map((item) => (
-              <li key={item} className="text-sm text-slate-light">— {item}</li>
+              <li key={item} className="text-sm text-slate-light"><span className="text-signal mr-2">—</span> {item}</li>
             ))}
           </ul>
           <p className="mt-6 text-sm text-slate-light">
@@ -207,35 +211,37 @@ export default function LandingPage() {
       </section>
 
       {/* Methodology */}
-      <section className="mx-auto max-w-4xl px-6 py-20 text-center">
-        <h2 className="font-display text-3xl sm:text-4xl">A complete view of client acquisition</h2>
-        <p className="mt-4 text-slate">
-          Rather than examining each function in isolation, the assessment
-          evaluates how well the entire system works together.
-        </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-2 font-mono text-xs uppercase tracking-widest text-slate">
-          {["Marketing", "Response", "Intake", "Follow-Up", "Operations", "Signed Cases"].map(
-            (s, i, arr) => (
-              <span key={s} className="flex items-center gap-2">
-                {s}
-                {i < arr.length - 1 && <span className="text-signal">→</span>}
-              </span>
-            )
-          )}
+      <section className="bg-ink-light border-b border-ink-soft/30 py-20 text-center text-paper">
+        <div className="mx-auto max-w-4xl px-6">
+          <h2 className="font-display text-3xl sm:text-4xl text-paper">A complete view of client acquisition</h2>
+          <p className="mt-4 text-slate-light">
+            Rather than examining each function in isolation, the assessment
+            evaluates how well the entire system works together.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-2 font-mono text-xs uppercase tracking-widest text-slate-light">
+            {["Marketing", "Response", "Intake", "Follow-Up", "Operations", "Signed Cases"].map(
+              (s, i, arr) => (
+                <span key={s} className="flex items-center gap-2">
+                  {s}
+                  {i < arr.length - 1 && <span className="text-signal">→</span>}
+                </span>
+              )
+            )}
+          </div>
         </div>
       </section>
 
       {/* FAQ */}
-      <section className="border-t border-ink/10 bg-ink/[0.02] py-20">
+      <section className="bg-ink border-b border-ink-soft/30 py-20 text-paper">
         <div className="mx-auto max-w-3xl px-6">
-          <h2 className="font-display text-3xl sm:text-4xl">Frequently asked questions</h2>
-          <div className="mt-8 divide-y divide-ink/10">
+          <h2 className="font-display text-3xl sm:text-4xl text-paper">Frequently asked questions</h2>
+          <div className="mt-8 divide-y divide-ink-soft/40">
             {faqs.map((f) => (
               <details key={f.q} className="group py-5">
-                <summary className="cursor-pointer list-none font-display text-lg">
+                <summary className="cursor-pointer list-none font-display text-lg text-paper hover:text-signal transition">
                   {f.q}
                 </summary>
-                <p className="mt-2 text-sm text-slate">{f.a}</p>
+                <p className="mt-2 text-sm text-slate-light">{f.a}</p>
               </details>
             ))}
           </div>
@@ -243,9 +249,9 @@ export default function LandingPage() {
       </section>
 
       {/* Final CTA */}
-      <section className="bg-ink py-24 text-center text-paper">
+      <section className="bg-ink-light py-24 text-center text-paper">
         <div className="mx-auto max-w-2xl px-6">
-          <h2 className="font-display text-3xl sm:text-4xl">
+          <h2 className="font-display text-3xl sm:text-4xl text-paper">
             Build a smarter path from lead to signed client
           </h2>
           <p className="mt-4 text-slate-light">
@@ -254,7 +260,7 @@ export default function LandingPage() {
           </p>
           <Link
             href="/assessment"
-            className="mt-8 inline-block rounded-md bg-signal px-7 py-3.5 font-medium text-ink transition hover:bg-signal-dark"
+            className="mt-8 inline-block rounded-md bg-signal px-7 py-3.5 font-medium text-ink transition hover:bg-signal-dark hover:text-paper"
           >
             Get My Client Acquisition Health Score
           </Link>
