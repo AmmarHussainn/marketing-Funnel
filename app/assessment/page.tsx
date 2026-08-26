@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CATEGORY_LABELS, CATEGORY_ORDER, QUESTIONS } from "@/lib/questions";
 import { scoreAssessment } from "@/lib/scoring";
@@ -33,6 +33,119 @@ export default function AssessmentPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const assessmentIdRef = useRef<string>("");
+  if (!assessmentIdRef.current) {
+    assessmentIdRef.current = `ca_${Math.random().toString(36).substring(2, 12)}${Math.random().toString(36).substring(2, 12)}`;
+  }
+
+  const intakeRef = useRef(intake);
+  const answersRef = useRef(answers);
+  const stepRef = useRef(step);
+  const isSubmittedRef = useRef(false);
+  const lastSentPayloadRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    intakeRef.current = intake;
+  }, [intake]);
+
+  useEffect(() => {
+    answersRef.current = answers;
+  }, [answers]);
+
+  useEffect(() => {
+    stepRef.current = step;
+  }, [step]);
+
+  const sendPartialWebhookIfNeeded = useCallback(() => {
+    if (isSubmittedRef.current) return;
+
+    const currentIntake = intakeRef.current;
+    const email = currentIntake.email?.trim();
+    if (!email) return;
+
+    const currentAnswers = answersRef.current;
+    const currentStep = stepRef.current;
+
+    const payload = {
+      assessment_id: assessmentIdRef.current,
+      is_complete: false,
+      status: "incomplete",
+      email: email,
+      firm_name: currentIntake.firmName,
+      contact_name: currentIntake.contactName,
+      phone: currentIntake.phone || "",
+      practice_area: currentIntake.practiceArea || "",
+      attorney_count: currentIntake.attorneyCount || "",
+      monthly_lead_volume: currentIntake.monthlyLeadVolume || "",
+      firm: {
+        name: currentIntake.firmName,
+        contact_name: currentIntake.contactName,
+        email: email,
+        phone: currentIntake.phone || "",
+        practice_area: currentIntake.practiceArea || "",
+        attorney_count: currentIntake.attorneyCount || "",
+        monthly_lead_volume: currentIntake.monthlyLeadVolume || "",
+      },
+      answers: Object.entries(currentAnswers).map(([questionId, optionIndex]) => ({
+        questionId,
+        optionIndex,
+      })),
+      answered_questions_count: Object.keys(currentAnswers).length,
+      total_questions: QUESTIONS.length,
+      last_step_reached: currentStep,
+      updated_at: new Date().toISOString(),
+    };
+
+    const { updated_at, ...payloadToCompare } = payload;
+    const payloadJson = JSON.stringify(payloadToCompare);
+
+    if (lastSentPayloadRef.current === payloadJson) return;
+
+    lastSentPayloadRef.current = payloadJson;
+
+    const webhookUrl =
+      process.env.NEXT_PUBLIC_AUTOMATION_WEBHOOK_URL ||
+      "https://services.leadconnectorhq.com/hooks/IDnbJS9pGE2ph7cDFa8F/webhook-trigger/198233d0-8611-449c-a08f-59f1692109f7";
+
+    fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      keepalive: true,
+    }).catch((err) => {
+      console.warn("[webhook] Partial webhook post warning:", err);
+    });
+  }, []);
+
+  // Listen for page exit / unload events to catch users leaving the form early
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        sendPartialWebhookIfNeeded();
+      }
+    };
+
+    const handleUnload = () => {
+      sendPartialWebhookIfNeeded();
+    };
+
+    window.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("pagehide", handleUnload);
+    window.addEventListener("beforeunload", handleUnload);
+
+    return () => {
+      window.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("pagehide", handleUnload);
+      window.removeEventListener("beforeunload", handleUnload);
+      sendPartialWebhookIfNeeded();
+    };
+  }, [sendPartialWebhookIfNeeded]);
+
+  // Trigger partial webhook when step changes (e.g. after leaving intake step)
+  useEffect(() => {
+    sendPartialWebhookIfNeeded();
+  }, [step, sendPartialWebhookIfNeeded]);
+
   const categorySteps = CATEGORY_ORDER;
   const totalSteps = categorySteps.length + 2; // intake + 5 categories + review
   const currentCategory = step >= 1 && step <= categorySteps.length ? categorySteps[step - 1] : null;
@@ -50,9 +163,9 @@ export default function AssessmentPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [step]);
 
-function canAdvanceFromIntake() {
-  return !!(intake.firmName && intake.contactName && intake.email);
-}
+  function canAdvanceFromIntake() {
+    return !!(intake.firmName && intake.contactName && intake.email);
+  }
 
   function canAdvanceFromCategory() {
     return questionsForStep.every((q) => answers[q.id] !== undefined);
@@ -62,7 +175,8 @@ function canAdvanceFromIntake() {
     setSubmitting(true);
     setError(null);
     try {
-      const assessmentId = `ca_${Math.random().toString(36).substring(2, 12)}${Math.random().toString(36).substring(2, 12)}`;
+      isSubmittedRef.current = true;
+      const assessmentId = assessmentIdRef.current;
 
       const payload = scoreAssessment(
         {
