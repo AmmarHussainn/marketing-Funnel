@@ -53,7 +53,12 @@ export default function AssessmentPage() {
     "https://services.leadconnectorhq.com/hooks/IDnbJS9pGE2ph7cDFa8F/webhook-trigger/198233d0-8611-449c-a08f-59f1692109f7";
 
   function canAdvanceFromIntake() {
-    return !!(intake.firmName.trim() && intake.contactName.trim() && intake.email.trim());
+    return !!(
+      intake.firmName.trim() &&
+      intake.contactName.trim() &&
+      intake.email.trim() &&
+      intake.smsConsent
+    );
   }
 
   // First Webhook Hit (Initial Lead Capture):
