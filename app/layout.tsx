@@ -20,6 +20,11 @@ export const metadata: Metadata = {
   title: "Client Acquisition Health Score™ | ARO Effect Marketing",
   description:
     "Discover where qualified prospects may be lost between marketing, intake, follow-up, and signed cases. Complete the free Client Acquisition Health Score™ assessment.",
+  icons: {
+    icon: "/aroeffectlogo.png",
+    shortcut: "/aroeffectlogo.png",
+    apple: "/aroeffectlogo.png",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
