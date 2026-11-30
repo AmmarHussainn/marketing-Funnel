@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CATEGORY_LABELS, CATEGORY_ORDER, QUESTIONS } from "@/lib/questions";
 import { scoreAssessment } from "@/lib/scoring";
@@ -13,6 +14,7 @@ interface IntakeForm {
   practiceArea: string;
   attorneyCount: string;
   monthlyLeadVolume: string;
+  smsConsent: boolean;
 }
 
 const EMPTY_INTAKE: IntakeForm = {
@@ -23,6 +25,7 @@ const EMPTY_INTAKE: IntakeForm = {
   practiceArea: "",
   attorneyCount: "",
   monthlyLeadVolume: "",
+  smsConsent: false,
 };
 
 export default function AssessmentPage() {
@@ -30,6 +33,7 @@ export default function AssessmentPage() {
   const [step, setStep] = useState(0); // 0 = intake form, 1..5 = category steps, 6 = review/submit
   const [intake, setIntake] = useState<IntakeForm>(EMPTY_INTAKE);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [isIntakeSubmitting, setIsIntakeSubmitting] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,113 +42,68 @@ export default function AssessmentPage() {
     assessmentIdRef.current = `ca_${Math.random().toString(36).substring(2, 12)}${Math.random().toString(36).substring(2, 12)}`;
   }
 
-  const intakeRef = useRef(intake);
-  const answersRef = useRef(answers);
-  const stepRef = useRef(step);
-  const isSubmittedRef = useRef(false);
-  const lastSentPayloadRef = useRef<string | null>(null);
+  // Submission flags to prevent rapid double-clicks and repeated requests
+  const isIntakeSubmittingRef = useRef(false);
+  const hasInitialLeadFiredRef = useRef(false);
+  const isFinalSubmittingRef = useRef(false);
+  const hasFinalFiredRef = useRef(false);
 
-  useEffect(() => {
-    intakeRef.current = intake;
-  }, [intake]);
+  const webhookUrl =
+    process.env.NEXT_PUBLIC_AUTOMATION_WEBHOOK_URL ||
+    "https://services.leadconnectorhq.com/hooks/IDnbJS9pGE2ph7cDFa8F/webhook-trigger/198233d0-8611-449c-a08f-59f1692109f7";
 
-  useEffect(() => {
-    answersRef.current = answers;
-  }, [answers]);
+  function canAdvanceFromIntake() {
+    return !!(intake.firmName.trim() && intake.contactName.trim() && intake.email.trim());
+  }
 
-  useEffect(() => {
-    stepRef.current = step;
-  }, [step]);
+  // First Webhook Hit (Initial Lead Capture):
+  // Triggered when user completes the initial step by clicking "Begin My Assessment".
+  // Payload includes only the contact / introductory fields.
+  async function handleBeginAssessment() {
+    if (!canAdvanceFromIntake()) return;
+    if (isIntakeSubmittingRef.current) return;
 
-  const sendPartialWebhookIfNeeded = useCallback(() => {
-    if (isSubmittedRef.current) return;
+    if (hasInitialLeadFiredRef.current) {
+      setStep(1);
+      return;
+    }
 
-    const currentIntake = intakeRef.current;
-    const email = currentIntake.email?.trim();
-    if (!email) return;
+    isIntakeSubmittingRef.current = true;
+    hasInitialLeadFiredRef.current = true;
+    setIsIntakeSubmitting(true);
 
-    const currentAnswers = answersRef.current;
-    const currentStep = stepRef.current;
-
-    const payload = {
-      assessment_id: assessmentIdRef.current,
-      is_complete: false,
-      status: "incomplete",
-      email: email,
-      firm_name: currentIntake.firmName,
-      contact_name: currentIntake.contactName,
-      phone: currentIntake.phone || "",
-      practice_area: currentIntake.practiceArea || "",
-      attorney_count: currentIntake.attorneyCount || "",
-      monthly_lead_volume: currentIntake.monthlyLeadVolume || "",
-      firm: {
-        name: currentIntake.firmName,
-        contact_name: currentIntake.contactName,
-        email: email,
-        phone: currentIntake.phone || "",
-        practice_area: currentIntake.practiceArea || "",
-        attorney_count: currentIntake.attorneyCount || "",
-        monthly_lead_volume: currentIntake.monthlyLeadVolume || "",
-      },
-      answers: Object.entries(currentAnswers).map(([questionId, optionIndex]) => ({
-        questionId,
-        optionIndex,
-      })),
-      answered_questions_count: Object.keys(currentAnswers).length,
-      total_questions: QUESTIONS.length,
-      last_step_reached: currentStep,
-      updated_at: new Date().toISOString(),
+    const initialLeadPayload = {
+      firm_name: intake.firmName.trim(),
+      full_name: intake.contactName.trim(),
+      work_email: intake.email.trim(),
+      phone_number: intake.phone.trim(),
+      primary_practice_area: intake.practiceArea.trim(),
+      number_of_attorneys: intake.attorneyCount.trim(),
+      approx_monthly_lead_volume: intake.monthlyLeadVolume.trim(),
+      contact_name: intake.contactName.trim(),
+      email: intake.email.trim(),
+      phone: intake.phone.trim(),
+      practice_area: intake.practiceArea.trim(),
+      attorney_count: intake.attorneyCount.trim(),
+      monthly_lead_volume: intake.monthlyLeadVolume.trim(),
+      sms_consent: intake.smsConsent,
     };
 
-    const { updated_at, ...payloadToCompare } = payload;
-    const payloadJson = JSON.stringify(payloadToCompare);
-
-    if (lastSentPayloadRef.current === payloadJson) return;
-
-    lastSentPayloadRef.current = payloadJson;
-
-    const webhookUrl =
-      process.env.NEXT_PUBLIC_AUTOMATION_WEBHOOK_URL ||
-      "https://services.leadconnectorhq.com/hooks/IDnbJS9pGE2ph7cDFa8F/webhook-trigger/198233d0-8611-449c-a08f-59f1692109f7";
-
-    fetch(webhookUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      keepalive: true,
-    }).catch((err) => {
-      console.warn("[webhook] Partial webhook post warning:", err);
-    });
-  }, []);
-
-  // Listen for page exit / unload events to catch users leaving the form early
-  useEffect(() => {
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "hidden") {
-        sendPartialWebhookIfNeeded();
-      }
-    };
-
-    const handleUnload = () => {
-      sendPartialWebhookIfNeeded();
-    };
-
-    window.addEventListener("visibilitychange", handleVisibilityChange);
-    window.addEventListener("pagehide", handleUnload);
-    window.addEventListener("beforeunload", handleUnload);
-
-    return () => {
-      window.removeEventListener("visibilitychange", handleVisibilityChange);
-      window.removeEventListener("pagehide", handleUnload);
-      window.removeEventListener("beforeunload", handleUnload);
-      sendPartialWebhookIfNeeded();
-    };
-  }, [sendPartialWebhookIfNeeded]);
-
-  // Trigger partial webhook when step changes (e.g. after leaving intake step)
-  useEffect(() => {
-    sendPartialWebhookIfNeeded();
-  }, [step, sendPartialWebhookIfNeeded]);
+    try {
+      await fetch(webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(initialLeadPayload),
+        keepalive: true,
+      });
+    } catch (err) {
+      console.warn("[webhook] Initial lead capture post warning:", err);
+    } finally {
+      isIntakeSubmittingRef.current = false;
+      setIsIntakeSubmitting(false);
+      setStep(1);
+    }
+  }
 
   const categorySteps = CATEGORY_ORDER;
   const totalSteps = categorySteps.length + 2; // intake + 5 categories + review
@@ -163,19 +122,21 @@ export default function AssessmentPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [step]);
 
-  function canAdvanceFromIntake() {
-    return !!(intake.firmName && intake.contactName && intake.email);
-  }
-
   function canAdvanceFromCategory() {
     return questionsForStep.every((q) => answers[q.id] !== undefined);
   }
 
+  // Second Webhook Hit (Final Assessment Completion):
+  // Triggered when user finishes the entire assessment and submits the final step.
+  // Payload includes complete assessment results and scores.
   async function submit() {
+    if (isFinalSubmittingRef.current || hasFinalFiredRef.current) return;
+    isFinalSubmittingRef.current = true;
+    hasFinalFiredRef.current = true;
     setSubmitting(true);
     setError(null);
+
     try {
-      isSubmittedRef.current = true;
       const assessmentId = assessmentIdRef.current;
 
       const payload = scoreAssessment(
@@ -189,16 +150,21 @@ export default function AssessmentPage() {
         assessmentId
       );
 
-      const webhookUrl =
-        process.env.NEXT_PUBLIC_AUTOMATION_WEBHOOK_URL ||
-        "https://services.leadconnectorhq.com/hooks/IDnbJS9pGE2ph7cDFa8F/webhook-trigger/198233d0-8611-449c-a08f-59f1692109f7";
+      const finalWebhookPayload = {
+        ...payload,
+        email: intake.email.trim(),
+        firm_name: intake.firmName.trim(),
+        contact_name: intake.contactName.trim(),
+        sms_consent: intake.smsConsent,
+      };
 
       await fetch(webhookUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(finalWebhookPayload),
+        keepalive: true,
       }).catch((err) => {
-        console.warn("[webhook] GHL Webhook post warning:", err);
+        console.warn("[webhook] Final assessment webhook post warning:", err);
       });
 
       if (typeof window !== "undefined") {
@@ -210,6 +176,8 @@ export default function AssessmentPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
       setSubmitting(false);
+      isFinalSubmittingRef.current = false;
+      hasFinalFiredRef.current = false;
     }
   }
 
@@ -234,8 +202,9 @@ export default function AssessmentPage() {
           <IntakeStep
             intake={intake}
             onChange={setIntake}
-            onNext={() => setStep(1)}
-            canAdvance={!!canAdvanceFromIntake()}
+            onNext={handleBeginAssessment}
+            canAdvance={canAdvanceFromIntake()}
+            isSubmitting={isIntakeSubmitting}
           />
         )}
 
@@ -271,14 +240,16 @@ function IntakeStep({
   onChange,
   onNext,
   canAdvance,
+  isSubmitting = false,
 }: {
   intake: IntakeForm;
   onChange: (v: IntakeForm) => void;
   onNext: () => void;
   canAdvance: boolean;
+  isSubmitting?: boolean;
 }) {
   const field = (
-    key: keyof IntakeForm,
+    key: Exclude<keyof IntakeForm, "smsConsent">,
     label: string,
     type: string = "text",
     required = true
@@ -351,17 +322,48 @@ function IntakeStep({
           />
         </label>
       </div>
+
+      <label className="mt-6 flex items-start gap-3 cursor-pointer">
+        <input
+          type="checkbox"
+          checked={intake.smsConsent}
+          onChange={(e) => onChange({ ...intake, smsConsent: e.target.checked })}
+          className="mt-1 h-4 w-4 shrink-0 rounded border-ink-soft/60 bg-ink-light text-signal accent-signal focus:ring-signal"
+        />
+        <span className="text-xs leading-relaxed text-slate-light">
+          I agree to receive informational messages (appointment reminders,
+          account notifications, etc.) from Strategic Digital Marketing, LLC.
+          Message frequency varies. Message and data rates may apply. Reply
+          HELP for help or STOP to opt out. View our{" "}
+          <Link
+            href="/privacy"
+            className="text-signal hover:underline underline-offset-4"
+          >
+            Privacy Policy
+          </Link>{" "}
+          and{" "}
+          <Link
+            href="/terms"
+            className="text-signal hover:underline underline-offset-4"
+          >
+            Terms &amp; Conditions
+          </Link>
+          .
+        </span>
+      </label>
+
       <p className="mt-6 text-xs text-slate-light">
         By submitting this form, you agree that ARO Effect Marketing may
         contact you regarding your assessment and related services. Your
         information will not be sold or shared with unrelated third parties.
       </p>
       <button
-        disabled={!canAdvance}
+        type="button"
+        disabled={!canAdvance || isSubmitting}
         onClick={onNext}
         className="mt-8 w-full rounded-md bg-signal px-6 py-3 font-medium text-ink transition hover:bg-signal-dark hover:text-paper disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
       >
-        Begin My Assessment
+        {isSubmitting ? "Starting assessment…" : "Begin My Assessment"}
       </button>
     </div>
   );
@@ -466,6 +468,7 @@ function ReviewStep({
           ← Back
         </button>
         <button
+          type="button"
           disabled={!complete || submitting}
           onClick={onSubmit}
           className="rounded-md bg-signal px-7 py-3 font-medium text-ink transition hover:bg-signal-dark hover:text-paper disabled:cursor-not-allowed disabled:opacity-40"
